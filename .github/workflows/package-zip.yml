@@ -1,0 +1,26 @@
+name: Package StaffPlus ZIP
+
+on:
+  push:
+    paths:
+      - 'StaffPlus-26.1.2.jar'
+      - '.github/workflows/package-zip.yml'
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract JAR contents
+        run: |
+          mkdir -p StaffPlus-26.1.2
+          cd StaffPlus-26.1.2
+          jar xf ../StaffPlus-26.1.2.jar
+          cd ..
+          zip -qr StaffPlus-26.1.2.zip StaffPlus-26.1.2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StaffPlus-26.1.2-ZIP
+          path: StaffPlus-26.1.2.zip
+          if-no-files-found: error
