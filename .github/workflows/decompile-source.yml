@@ -1,0 +1,51 @@
+name: Decompile StaffPlus Java Source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "StaffPlus-26.1.2.jar"
+      - ".github/workflows/decompile-source.yml"
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Decompile JAR
+        run: |
+          curl -L --fail -o cfr.jar https://www.benf.org/other/cfr/cfr-0.152.jar
+          mkdir -p StaffPlus-Source
+          java -jar cfr.jar StaffPlus-26.1.2.jar --outputdir StaffPlus-Source/src/main/java
+          mkdir -p StaffPlus-Source/src/main/resources
+          cd StaffPlus-Source
+          cat > README.md <<'EOF'
+          # StaffPlus decompiled source
+          
+          This project was reconstructed from StaffPlus-26.1.2.jar using CFR.
+          Decompiled code is not the original source: comments, formatting, parameter names,
+          and some compiler-generated structures may be missing or imperfect.
+          
+          Open this folder in IntelliJ IDEA. You may need to add the original server API
+          and plugin dependencies before it compiles.
+          EOF
+          cat > pom.xml <<'EOF'
+          <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+            <modelVersion>4.0.0</modelVersion>
+            <groupId>reconstructed.staffplus</groupId>
+            <artifactId>staffplus-decompiled</artifactId>
+            <version>26.1.2</version>
+            <properties><maven.compiler.release>21</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+          </project>
+          EOF
+          cd ..
+          zip -qr StaffPlus-26.1.2-Source.zip StaffPlus-Source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StaffPlus-26.1.2-Decompiled-Source
+          path: StaffPlus-26.1.2-Source.zip
+          if-no-files-found: error
